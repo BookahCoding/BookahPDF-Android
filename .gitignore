@@ -1,0 +1,11 @@
+.gradle/
+build/
+local.properties
+keystore.properties
+*.p12
+*.jks
+.idea/
+*.apk
+*.pdf
+.claude/
+/dist/

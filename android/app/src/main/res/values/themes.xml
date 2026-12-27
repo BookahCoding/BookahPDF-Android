@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Washi & Ink, for the parts drawn by the PDF viewer itself (find bar, password question). The app's own screens use ThemeCatalog. -->
+    <style name="Theme.BookahPDF" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window</item>
+        <item name="android:colorBackground">@color/window</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="colorPrimary">#A63F2D</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#245A86</item>
+        <item name="colorSurface">#FAFAF8</item>
+        <item name="colorOnSurface">#2B2822</item>
+        <item name="colorOnSurfaceVariant">#6A5F50</item>
+    </style>
+</resources>
