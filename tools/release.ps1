@@ -31,7 +31,7 @@ if (-not (Test-Path $wordsFile)) { throw "The list of private words is missing: 
 foreach ($word in (Get-Content $wordsFile -Encoding UTF8 | Where-Object { $_.Trim() })) {
     git -C $root grep -n -i -I -E -e $word HEAD
     if ($LASTEXITCODE -ne 1) { throw "private data found, or the search failed" }
-    if (git -C $root log --format='%an %ae %cn %ce %B' | Select-String -Pattern $word) { throw "private data in the commit messages or authors" }
+    if (git -C $root log --all -p --format='%an %ae %cn %ce %B' | Select-String -Pattern $word) { throw "private data in the history, the commit messages or the authors" }
 }
 
 Push-Location $android
