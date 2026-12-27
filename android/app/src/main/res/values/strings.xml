@@ -77,4 +77,5 @@
     <string name="updates_wrong">The downloaded file is not a genuine BookahPDF update, so it was deleted.</string>
     <string name="crash_title">Crash log (stays on this phone)</string>
     <string name="crash_clear">Clear</string>
+    <string name="just_now">Just now</string>
 </resources>

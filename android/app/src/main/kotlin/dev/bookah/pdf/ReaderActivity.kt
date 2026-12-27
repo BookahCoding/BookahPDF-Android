@@ -8,7 +8,9 @@ import android.os.Process
 import android.os.SystemClock
 import android.provider.OpenableColumns
 import android.util.Log
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.LinearLayout
@@ -16,6 +18,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.content.IntentCompat
+import androidx.core.os.OperationCanceledException
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -40,6 +43,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileNotFoundException
+import kotlin.math.hypot
 
 enum class Problem { NotPdf, Damaged, Unreadable }
 
@@ -86,6 +90,7 @@ class ReaderActivity : FragmentActivity(), ReaderFragment.Host {
     private val model: ReaderModel by viewModels()
     private var sandbox: AutoCloseable? = null
     private var since = 0L
+    private var full = false
     private lateinit var bar: ComposeView
     private lateinit var pages: FragmentContainerView
     private lateinit var trouble: ComposeView
@@ -114,7 +119,7 @@ class ReaderActivity : FragmentActivity(), ReaderFragment.Host {
             addView(trouble, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
             ViewCompat.setOnApplyWindowInsetsListener(this) { v, all ->
                 val i = all.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
-                v.setPadding(i.left, i.top, i.right, i.bottom)
+                v.setPadding(i.left, if (full) 0 else i.top, i.right, i.bottom)       // full screen: up to the very top
                 WindowInsetsCompat.CONSUMED
             }
         })
@@ -122,7 +127,7 @@ class ReaderActivity : FragmentActivity(), ReaderFragment.Host {
         trouble.setContent { BookahTheme { ReaderProblem(model) } }
 
         lifecycleScope.launch { model.doc.collect { if (it != null && fragment == null) show(it) } }
-        lifecycleScope.launch { model.problem.collect { if (it != null) { onImmersive(false); pages.isVisible = false; trouble.isVisible = true } } }
+        lifecycleScope.launch { model.problem.collect { if (it != null) { showBar(true); pages.isVisible = false; trouble.isVisible = true } } }
         if (fresh && !fromRecents) app.tryWaiting()
     }
 
@@ -143,15 +148,47 @@ class ReaderActivity : FragmentActivity(), ReaderFragment.Host {
 
     override fun onDestroy() { sandbox?.close(); super.onDestroy() }
 
+    private var gesture = Gesture.None
+    private var downX = 0f; private var downY = 0f
+    private enum class Gesture { None, Tap, Move }
+    private val forget = Runnable { gesture = Gesture.None }
+
+    override fun dispatchTouchEvent(e: MotionEvent): Boolean {
+        when (e.actionMasked) {
+            MotionEvent.ACTION_DOWN -> { gesture = if (bar.isVisible && e.y < bar.bottom) Gesture.None else Gesture.Tap; downX = e.x; downY = e.y; bar.removeCallbacks(forget) }
+            MotionEvent.ACTION_MOVE -> if (hypot(e.x - downX, e.y - downY) > ViewConfiguration.get(this).scaledTouchSlop && gesture != Gesture.None) gesture = Gesture.Move
+            // coming back from a dialog also makes the viewer ask; by then the last touch no longer explains it
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> bar.postDelayed(forget, 700)
+        }
+        return super.dispatchTouchEvent(e)
+    }
+
+    /**
+     * The viewer asks for more room when the page moves and when it is tapped. Reading on only hides this app's bar; a tap is the wish for the
+     * whole screen. Going back to the last page after opening is neither, and leaves the bar where it is.
+     */
     override fun onImmersive(on: Boolean) {
+        if (gesture == Gesture.None) { if (!on) showBar(true); return }
+        // a tap changes what is on screen now; the viewer's own idea of it can differ after the two cases above
+        if (gesture == Gesture.Tap) showBar(!bar.isVisible) else showBar(!on)
+    }
+
+    private fun showBar(show: Boolean) {
+        val on = !show
         bar.isVisible = !on
+        if (on && gesture == Gesture.Move) return
+        full = on
+        (bar.parent as View).requestApplyInsets()
         WindowCompat.getInsetsController(window, window.decorView).apply {
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             if (on) hide(WindowInsetsCompat.Type.systemBars()) else show(WindowInsetsCompat.Type.systemBars())
         }
     }
 
-    override fun onCannotShow(error: Throwable) { CrashLog.record(app.crashFile, error); model.problem.value = Problem.Damaged }
+    override fun onCannotShow(error: Throwable) {
+        // "Cancel" in the password question arrives here too: that means "never mind", not a damaged file
+        if (generateSequence(error) { it.cause }.any { it is OperationCanceledException }) finish() else model.problem.value = Problem.Damaged
+    }
     override fun onFirstPage() { Log.i("BookahPDF", "first page after ${SystemClock.elapsedRealtime() - since} ms") }
 
     private fun share() {
@@ -163,6 +200,7 @@ class ReaderActivity : FragmentActivity(), ReaderFragment.Host {
     companion object {
         const val EXTRA_DOC = "doc"
         private val PAGES = View.generateViewId()
-        private var coldStart = true
+        /** True until any screen of this process was shown. */
+        var coldStart = true
     }
 }

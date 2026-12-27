@@ -12,5 +12,11 @@
         <item name="colorSurface">#171717</item>
         <item name="colorOnSurface">#F4EDD9</item>
         <item name="colorOnSurfaceVariant">#A8A08C</item>
+        <item name="colorSurfaceContainerLow">#080808</item>
+        <item name="colorSurfaceContainer">#171717</item>
+        <item name="colorSurfaceContainerHigh">#202020</item>
+        <item name="colorOutline">#A8A08C</item>
+        <item name="colorSurfaceContainerHighest">#202020</item>
+        <item name="colorSurfaceBright">#171717</item>
     </style>
 </resources>

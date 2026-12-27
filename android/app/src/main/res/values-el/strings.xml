@@ -76,4 +76,5 @@
     <string name="updates_wrong">Το αρχείο που λήφθηκε δεν είναι γνήσια ενημέρωση του BookahPDF και διαγράφηκε.</string>
     <string name="crash_title">Αρχείο σφαλμάτων (μένει σε αυτό το τηλέφωνο)</string>
     <string name="crash_clear">Καθαρισμός</string>
+    <string name="just_now">Μόλις τώρα</string>
 </resources>

@@ -27,6 +27,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @Composable
+private fun openedText(at: Long): String {
+    val now = System.currentTimeMillis()
+    return if (now - at < DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.just_now) else DateUtils.getRelativeTimeSpanString(at, now, DateUtils.MINUTE_IN_MILLIS).toString()
+}
+
+@Composable
 fun HomeScreen(onOpen: () -> Unit, onSettings: () -> Unit, onDoc: (Doc) -> Unit) {
     val app = LocalContext.current.app
     val docs by app.library.docs.collectAsStateWithLifecycle()
@@ -56,7 +62,7 @@ fun HomeScreen(onOpen: () -> Unit, onSettings: () -> Unit, onDoc: (Doc) -> Unit)
                         Column(Modifier.weight(1f)) {
                             Text(d.name.removeSuffix(".pdf"), style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
                             Text(
-                                DateUtils.getRelativeTimeSpanString(d.openedAt, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString() + " · " + Formatter.formatShortFileSize(app, d.size),
+                                openedText(d.openedAt) + " · " + Formatter.formatShortFileSize(app, d.size),
                                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             if (u != null) Text(uploadText(u), style = MaterialTheme.typography.bodySmall, color = if (u.state == UploadState.Failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.secondary)

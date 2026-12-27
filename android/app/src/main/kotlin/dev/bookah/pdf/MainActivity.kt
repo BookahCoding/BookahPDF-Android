@@ -20,6 +20,7 @@ import dev.bookah.pdf.ui.SettingsScreen
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ReaderActivity.coldStart = false
         enableEdgeToEdge()
         setContent {
             BookahTheme {

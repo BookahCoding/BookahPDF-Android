@@ -18,7 +18,11 @@ class ReaderFragment : PdfViewerFragment() {
     private var placed = false
 
     /** The page on screen, or null while nothing is shown yet. */
-    val page: Int? get() = view?.takeIf { placed && it.pdfDocument != null }?.firstVisiblePage
+    val page: Int? get() {
+        val v = view?.takeIf { placed && it.pdfDocument != null } ?: return null
+        // the page in the middle, because scrollToPage puts a page there: with the first visible one every reopening would slip back a page
+        return v.viewToPdfPoint(v.width / 2f, v.height / 2f)?.pageNum ?: v.firstVisiblePage
+    }
 
     override fun onPdfViewCreated(pdfView: PdfView) {
         super.onPdfViewCreated(pdfView)

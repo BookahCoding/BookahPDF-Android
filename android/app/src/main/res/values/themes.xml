@@ -12,5 +12,11 @@
         <item name="colorSurface">#FAFAF8</item>
         <item name="colorOnSurface">#2B2822</item>
         <item name="colorOnSurfaceVariant">#6A5F50</item>
+        <item name="colorSurfaceContainerLow">#F0F0EE</item>
+        <item name="colorSurfaceContainer">#F3F3F1</item>
+        <item name="colorSurfaceContainerHigh">#EDEDEB</item>
+        <item name="colorOutline">#6A5F50</item>
+        <item name="colorSurfaceContainerHighest">#EDEDEB</item>
+        <item name="colorSurfaceBright">#F3F3F1</item>
     </style>
 </resources>
